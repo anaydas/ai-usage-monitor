@@ -1,0 +1,1 @@
+ALTER TABLE ai_obs.telemetry_records ADD COLUMN IF NOT EXISTS estimated_cost DOUBLE PRECISION DEFAULT 0.0;

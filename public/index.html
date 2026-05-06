@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Usage Monitor</title>
+    <link rel="stylesheet" href="style.css?v=13">
+    <!-- Flatpickr for Advanced Date Ranges -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Chart.js for building the time-series chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="top-nav">
+        <div class="nav-container">
+            <button id="sidebarToggle" class="btn-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="logo">
+                <span>AI Usage Monitor</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-item active">
+                    <svg class="sidebar-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Telemetry Overview</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Telemetry Overview</h1>
+                    <div class="filters" id="globalFilterBlock">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="mainOnlyToggle" checked> Main interactions
+                        </label>
+                        <!-- AWS Style Range Picker Button -->
+                        <div class="aws-picker-container" style="position: relative;">
+                            <button id="dateRangeBtn" class="btn" style="display: flex; gap: 8px; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid var(--border-color); color: var(--text-primary);">
+                                <span id="datePickerLabel" style="font-weight: 500;">Last 1 hour</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <!-- Popover Widget -->
+                            <div id="datePickerDropdown" class="aws-popover hidden">
+                                <div class="aws-tabs">
+                                    <button class="aws-tab" data-tab="absolute">Absolute</button>
+                                    <button class="aws-tab active" data-tab="relative">Relative</button>
+                                </div>
+                                
+                                <!-- Relative Tab Content -->
+                                <div class="aws-tab-content" id="tabRelative">
+                                    <div class="aws-relative-grid">
+                                        <div class="rel-row">
+                                            <div class="rel-label">Minutes</div>
+                                            <div class="rel-options">
+                                                <button class="rel-btn" data-unit="minutes" data-val="5">5</button>
+                                                <button class="rel-btn" data-unit="minutes" data-val="15">15</button>
+                                                <button class="rel-btn" data-unit="minutes" data-val="30">30</button>
+                                                <button class="rel-btn" data-unit="minutes" data-val="45">45</button>
+                                            </div>
+                                        </div>
+                                        <div class="rel-row">
+                                            <div class="rel-label">Hours</div>
+                                            <div class="rel-options">
+                                                <button class="rel-btn" data-unit="hours" data-val="1">1</button>
+                                                <button class="rel-btn" data-unit="hours" data-val="2">2</button>
+                                                <button class="rel-btn" data-unit="hours" data-val="3">3</button>
+                                                <button class="rel-btn" data-unit="hours" data-val="6">6</button>
+                                                <button class="rel-btn" data-unit="hours" data-val="8">8</button>
+                                                <button class="rel-btn" data-unit="hours" data-val="12">12</button>
+                                            </div>
+                                        </div>
+                                        <div class="rel-row">
+                                            <div class="rel-label">Days</div>
+                                            <div class="rel-options">
+                                                <button class="rel-btn" data-unit="days" data-val="1">1</button>
+                                                <button class="rel-btn" data-unit="days" data-val="2">2</button>
+                                                <button class="rel-btn" data-unit="days" data-val="3">3</button>
+                                                <button class="rel-btn" data-unit="days" data-val="4">4</button>
+                                                <button class="rel-btn" data-unit="days" data-val="5">5</button>
+                                                <button class="rel-btn" data-unit="days" data-val="6">6</button>
+                                            </div>
+                                        </div>
+                                        <div class="rel-row">
+                                            <div class="rel-label">Weeks</div>
+                                            <div class="rel-options">
+                                                <button class="rel-btn" data-unit="weeks" data-val="1">1</button>
+                                                <button class="rel-btn" data-unit="weeks" data-val="2">2</button>
+                                                <button class="rel-btn" data-unit="weeks" data-val="4">4</button>
+                                                <button class="rel-btn" data-unit="weeks" data-val="6">6</button>
+                                            </div>
+                                        </div>
+                                        <div class="rel-row">
+                                            <div class="rel-label">Months</div>
+                                            <div class="rel-options">
+                                                <button class="rel-btn" data-unit="months" data-val="3">3</button>
+                                                <button class="rel-btn" data-unit="months" data-val="6">6</button>
+                                                <button class="rel-btn" data-unit="months" data-val="12">12</button>
+                                                <button class="rel-btn" data-unit="months" data-val="15">15</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Absolute Tab Content -->
+                                <div class="aws-tab-content hidden" id="tabAbsolute">
+                                    <div style="padding: 16px;">
+                                        <div id="flatpickrContainer"></div>
+                                        
+                                        <!-- Absolute Time Inputs -->
+                                        <div class="aws-time-inputs" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #eaeded;">
+                                            <div>
+                                                <label>Start date and time</label>
+                                                <div style="display: flex; gap: 8px;">
+                                                    <input type="text" id="absStartDate" class="aws-date-input" placeholder="YYYY/MM/DD" style="width: 120px;">
+                                                    <input type="text" id="absStartTime" class="aws-date-input" placeholder="HH:mm:ss" value="00:00:00" style="width: 100px;">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label>End date and time</label>
+                                                <div style="display: flex; gap: 8px;">
+                                                    <input type="text" id="absEndDate" class="aws-date-input" placeholder="YYYY/MM/DD" style="width: 120px;">
+                                                    <input type="text" id="absEndTime" class="aws-date-input" placeholder="HH:mm:ss" value="23:59:59" style="width: 100px;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer Actions -->
+                                <div class="aws-footer">
+                                    <button id="dpCancel" class="btn" style="background: transparent; border: none; color: #545b64; box-shadow: none;">Cancel</button>
+                                    <button id="dpApply" class="btn" style="background-color: #ec7211; border-color: #ec7211; color: white; min-width: 80px;">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Custom Service Filter Dropdown -->
+                        <div class="aws-picker-container" style="position: relative;">
+                            <button id="customServiceBtn" class="btn" style="min-width: 140px; display: flex; gap: 8px; justify-content: space-between; align-items: center; background: #ffffff; border: 1px solid var(--border-color); color: var(--text-primary);">
+                                <span id="customServiceLabel" style="font-weight: 500;">All Services</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <div id="customServiceDropdown" class="aws-popover hidden" style="width: 200px; right: 0; left: auto; z-index: 101; padding: 4px 0; border: 1px solid #eaeded; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                                <div class="svc-option active" data-value="">All Services</div>
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                        <select id="serviceFilter" style="display: none;">
+                            <option value="">All Services</option>
+                        </select>
+                        <button id="refreshBtn" class="btn">Refresh</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-top-section">
+                    <div class="content-box trends-section">
+                        <div class="box-header"
+                            style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3>Usage Trends</h3>
+                            <button id="expandChartBtn" class="btn-icon"
+                                style="color: var(--text-secondary); padding: 4px;" title="Expand Chart">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                                    <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                                    <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                                    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="box-body">
+                            <div style="position: absolute; top: 16px; bottom: 16px; left: 16px; right: 16px;">
+                                <canvas id="usageChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-column">
+                <div class="stat-card card-pink">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e74de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="stat-label">Total Requests</h3>
+                    </div>
+                    <p id="totalRequests" class="stat-value">0</p>
+                </div>
+                <div class="stat-card card-yellow">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e74de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                            </svg>
+                        </div>
+                        <h3 class="stat-label">Total Tokens</h3>
+                    </div>
+                    <p id="totalTokens" class="stat-value">0</p>
+                </div>
+                <div class="stat-card card-green">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e74de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <h3 class="stat-label">Avg Latency (ms)</h3>
+                    </div>
+                    <p id="avgLatency" class="stat-value">0.0</p>
+                </div>
+                <div class="stat-card card-purple">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e74de" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <h3 class="stat-label">Estimated Cost</h3>
+                    </div>
+                    <p id="totalCost" class="stat-value">$0.00</p>
+                </div>
+            </div>
+                </div>
+
+                <div class="dashboard-middle-section">
+                    <div class="content-box half-width">
+                        <div class="box-header">
+                            <h3>Token Distribution</h3>
+                        </div>
+                        <div class="box-body chart-container" style="position: relative; height: 300px;">
+                            <canvas id="tokenDistributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="content-box half-width">
+                        <div class="box-header">
+                            <h3>Latency by Model</h3>
+                        </div>
+                        <div class="box-body chart-container" style="position: relative; height: 300px;">
+                            <canvas id="latencyByModelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-box">
+                    <div class="box-header">
+                        <h3>Recent Traces</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="tracesTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Service</th>
+                                    <th>Model</th>
+                                    <th>Provider</th>
+                                    <th>Prompt Tokens</th>
+                                    <th>Completion Tokens</th>
+                                    <th>Total Tokens</th>
+                                    <th>Content</th>
+                                    <th>Latency (ms)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Rows populated by app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <button id="prevPage" class="btn" disabled>Previous</button>
+                        <div id="pageNumbers" class="page-numbers"></div>
+                        <button id="nextPage" class="btn" disabled>Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Slide-over Panel for Trace Details -->
+    <div id="traceDetailsPanel" class="slide-panel">
+        <div class="panel-header">
+            <h3 style="font-size: 16px; font-weight: 600;">Trace Details</h3>
+            <button id="closePanelBtn" class="close-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="panel-content" id="panelContent">
+            <!-- Details will be injected here via app.js -->
+        </div>
+    </div>
+    <div id="panelOverlay" class="panel-overlay"></div>
+
+    <!-- Expanded Chart Modal -->
+    <div id="chartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Usage Trends</h2>
+                <div id="modalFilterAnchor" style="margin-left: auto; margin-right: 24px;"></div>
+                <button id="closeChartModalBtn" class="close-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="position: absolute; top: 24px; bottom: 24px; left: 24px; right: 24px;">
+                    <canvas id="expandedUsageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js?v=7"></script>
+</body>
+
+</html>
